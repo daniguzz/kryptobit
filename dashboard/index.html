@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KryptoBot – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #030712;
+      --surface: #0f172a;
+      --surface2: #1e293b;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --text2: #94a3b8;
+      --text3: #64748b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh
+    }
+
+    @media(max-width:900px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .sidebar {
+        display: none
+      }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, .8), rgba(30, 27, 75, .4));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px
+    }
+
+    .stat-label {
+      color: var(--text3);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 800
+    }
+
+    .stat-sub {
+      color: var(--text2);
+      font-size: 13px;
+      margin-top: 4px
+    }
+
+    .gauge {
+      width: 100%;
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      margin-top: 12px;
+      overflow: hidden;
+      position: relative
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1.5s ease
+    }
+
+    .coin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .coin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface2);
+      transition: background .2s
+    }
+
+    .coin-item:hover {
+      background: rgba(99, 102, 241, .15)
+    }
+
+    .coin-name {
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .coin-sym {
+      color: var(--text3);
+      font-size: 12px
+    }
+
+    .coin-change {
+      font-weight: 700;
+      font-size: 13px
+    }
+
+    .positive {
+      color: var(--green)
+    }
+
+    .negative {
+      color: var(--red)
+    }
+
+    .section-title {
+      color: var(--text2);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+      margin-bottom: 4px
+    }
+
+    /* Main */
+    .main {
+      padding: 32px 40px;
+      max-width: 780px
+    }
+
+    @media(max-width:900px) {
+      .main {
+        padding: 20px 16px
+      }
+    }
+
+    .main h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 4px
+    }
+
+    .main .subtitle {
+      color: var(--text3);
+      font-size: 14px;
+      margin-bottom: 32px
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700
+    }
+
+    .badge-green {
+      background: rgba(34, 197, 94, .15);
+      color: var(--green)
+    }
+
+    .badge-red {
+      background: rgba(239, 68, 68, .15);
+      color: var(--red)
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, .15);
+      color: var(--amber)
+    }
+
+    .email-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, .5)
+    }
+
+    .email-topbar {
+      background: var(--surface2);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%
+    }
+
+    .dot-r {
+      background: #ef4444
+    }
+
+    .dot-y {
+      background: #f59e0b
+    }
+
+    .dot-g {
+      background: #22c55e
+    }
+
+    .email-topbar span {
+      color: var(--text3);
+      font-size: 13px;
+      margin-left: 8px
+    }
+
+    .email-body {
+      padding: 0
+    }
+
+    .email-body iframe {
+      width: 100%;
+      height: 1100px;
+      border: none;
+      background: #020617
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .fade-up {
+      animation: fadeUp .6s ease forwards;
+      opacity: 0
+    }
+
+    .d1 {
+      animation-delay: .1s
+    }
+
+    .d2 {
+      animation-delay: .2s
+    }
+
+    .d3 {
+      animation-delay: .3s
+    }
+
+    .d4 {
+      animation-delay: .4s
+    }
+
+    .d5 {
+      animation-delay: .5s
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .6
+      }
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      animation: pulse 2s infinite;
+      margin-right: 6px
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">🪙 <span>KryptoBot</span></div>
+
+      <div class="stat-card fade-up d1" id="fg-card">
+        <div class="stat-label">Fear & Greed Index</div>
+        <div class="stat-value" id="fg-value" style="color:#22c55e">62</div>
+        <div class="stat-sub" id="fg-label">Greed</div>
+        <div class="gauge">
+          <div class="gauge-fill" id="fg-bar"
+            style="width:62%;background:linear-gradient(90deg,var(--red),var(--amber),var(--green))"></div>
+        </div>
+      </div>
+
+      <div class="fade-up d2">
+        <div class="section-title">Topp Coins (24h)</div>
+        <div class="coin-list" id="coin-list"></div>
+      </div>
+
+      <div class="fade-up d3" style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="color:var(--text3);font-size:12px;line-height:1.6;">
+          <span class="live-dot"></span> Dashboard aktiv<br>
+          Sist oppdatert: <span id="timestamp">03. mars 2026 07:00</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <h1 class="fade-up d1">📧 Daglig E-post Forhåndsvisning</h1>
+      <p class="subtitle fade-up d2">Slik vil den daglige kryptorapporten se ut i innboksen din.</p>
+
+      <div class="email-frame fade-up d3">
+        <div class="email-topbar">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span>Fra: KryptoBot &lt;bot@kryptobot.no&gt; · Til: deg</span>
+        </div>
+        <div class="email-body">
+          <iframe id="email-iframe" srcdoc="" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ─── Mock data for forhåndsvisning ─────────────────────────
+    const mockCoins = [
+      { sym: "BTC", name: "Bitcoin", price: "$95,240", change: "+2.4%", pos: true },
+      { sym: "ETH", name: "Ethereum", price: "$4,510", change: "+1.8%", pos: true },
+      { sym: "SOL", name: "Solana", price: "$198", change: "+5.2%", pos: true },
+      { sym: "BNB", name: "BNB", price: "$625", change: "-0.3%", pos: false },
+      { sym: "XRP", name: "XRP", price: "$2.48", change: "+0.9%", pos: true },
+      { sym: "ADA", name: "Cardano", price: "$0.82", change: "-1.1%", pos: false },
+    ];
+
+    const coinList = document.getElementById('coin-list');
+    mockCoins.forEach(c => {
+      coinList.innerHTML += `<div class="coin-item">
+    <div><div class="coin-name">${c.sym}</div><div class="coin-sym">${c.name}</div></div>
+    <div><div style="text-align:right;font-weight:600;font-size:14px">${c.price}</div>
+    <div class="coin-change ${c.pos ? 'positive' : 'negative'}" style="text-align:right">${c.change}</div></div>
+  </div>`;
+    });
+
+    // ─── Generate email HTML (same template as Python) ─────────
+    const emailHTML = `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;background:#020617;font-family:'Segoe UI',Arial,sans-serif;">
+<div style="max-width:640px;margin:0 auto;background:#020617;">
+  <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%);padding:32px 28px;text-align:center;border-bottom:1px solid #1e293b;">
+    <div style="font-size:28px;font-weight:800;color:#f1f5f9;letter-spacing:-0.5px;">🪙 KryptoBot</div>
+    <div style="color:#64748b;font-size:14px;margin-top:6px;">Daglig Markedsrapport – 3. mars 2026</div>
+  </div>
+  <div style="padding:24px 28px;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1a1a2e);border:1px solid #1e293b;border-radius:16px;padding:20px;text-align:center;">
+      <div style="color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Fear & Greed Index</div>
+      <div style="font-size:48px;font-weight:800;color:#22c55e;margin:8px 0;">62</div>
+      <div style="color:#94a3b8;font-size:14px;">Moderat grådighet – markedet er optimistisk men ikke euforisk. Historisk har dette nivået ofte indikert en sunn trend, men forsiktighet er tilrådelig.</div>
+    </div>
+  </div>
+  <div style="padding:0 28px 24px;">
+    <h2 style="color:#f1f5f9;font-size:18px;margin:0 0 12px;">📊 Markedsoversikt</h2>
+    <div style="color:#cbd5e1;font-size:14px;line-height:1.6;">Bitcoin stiger mens aksjer og gull faller i kjølvannet av Iran-konflikten – investorer søker krypto som alternativ verdioppbevaring. JP Morgan-sjef Jamie Dimon presser på for at stablecoin-utstedere skal reguleres som banker, mens Visa og Stripe-eide Bridge utvider stablecoin-kort til 18 land. MARA avkrefter rykter om massivt BTC-salg. ECB advarer om at stablecoin-vekst kan tømme bankene for innskudd.</div>
+  </div>
+  <div style="padding:0 28px 24px;">
+    <h2 style="color:#f1f5f9;font-size:18px;margin:0 0 12px;">🔥 Trending Markets</h2>
+    <div>
+      <span style="display:inline-block;background:#1e293b;border-radius:20px;padding:6px 14px;margin:4px;font-size:13px;color:#94a3b8;">BTC – Stiger mot $70k tross geopolitisk uro</span>
+      <span style="display:inline-block;background:#1e293b;border-radius:20px;padding:6px 14px;margin:4px;font-size:13px;color:#94a3b8;">Stablecoins – Regulering og adopsjon i fokus</span>
+      <span style="display:inline-block;background:#1e293b;border-radius:20px;padding:6px 14px;margin:4px;font-size:13px;color:#94a3b8;">XRP – Ripple integrerer custody og settlement</span>
+    </div>
+  </div>
+  <div style="padding:0 28px 24px;">
+    <h2 style="color:#f1f5f9;font-size:18px;margin:0 0 12px;">💡 Handelsforslag</h2>
+    <!-- BTC -->
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:18px;font-weight:700;color:#f1f5f9;">BTC</span>
+        <span><span style="background:#22c55e;color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;">KJØP</span> <span style="color:#f59e0b;font-size:12px;margin-left:6px;">Middels</span></span>
+      </div>
+      <div style="color:#94a3b8;font-size:13px;margin-bottom:10px;">Langsiktig posisjon (1-3 mnd)</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="padding:6px 0;color:#64748b;font-size:12px;">Entry</td><td style="padding:6px 0;color:#64748b;font-size:12px;">Stop-Loss</td><td style="padding:6px 0;color:#64748b;font-size:12px;">Take-Profit</td></tr>
+        <tr><td style="color:#f1f5f9;font-weight:600;font-size:15px;">$94,500</td><td style="color:#ef4444;font-weight:600;font-size:15px;">$85,000</td><td style="color:#22c55e;font-weight:600;font-size:15px;">$115,000</td></tr>
+      </table>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;color:#cbd5e1;font-size:13px;line-height:1.5;">SMA50 ligger over SMA200 (Golden Cross bekreftet). RSI på 52 viser nøytral momentum med rom for oppside. Institusjonell akkumulering fortsetter med ETF-innstrømning på $340M siste uke. Risiko/belønning: 1:2.2</div>
+    </div>
+    <!-- ETH -->
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:18px;font-weight:700;color:#f1f5f9;">ETH</span>
+        <span><span style="background:#22c55e;color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;">KJØP</span> <span style="color:#22c55e;font-size:12px;margin-left:6px;">Høy</span></span>
+      </div>
+      <div style="color:#94a3b8;font-size:13px;margin-bottom:10px;">Kortsiktig posisjon (1-7 dager)</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="padding:6px 0;color:#64748b;font-size:12px;">Entry</td><td style="padding:6px 0;color:#64748b;font-size:12px;">Stop-Loss</td><td style="padding:6px 0;color:#64748b;font-size:12px;">Take-Profit</td></tr>
+        <tr><td style="color:#f1f5f9;font-weight:600;font-size:15px;">$4,480</td><td style="color:#ef4444;font-weight:600;font-size:15px;">$4,300</td><td style="color:#22c55e;font-weight:600;font-size:15px;">$4,850</td></tr>
+      </table>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;color:#cbd5e1;font-size:13px;line-height:1.5;">MACD viser bullish crossover på daglig tidslinje. ETH/BTC-ratioen begynner å snu oppover etter en lengre nedtrend. DeFi TVL opp 12% siste uke. Support ved $4,300 har holdt 3 ganger. Risiko/belønning: 1:2.1</div>
+    </div>
+    <!-- SOL -->
+    <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:18px;font-weight:700;color:#f1f5f9;">SOL</span>
+        <span><span style="background:#f59e0b;color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;">HOLD</span> <span style="color:#f59e0b;font-size:12px;margin-left:6px;">Middels</span></span>
+      </div>
+      <div style="color:#94a3b8;font-size:13px;margin-bottom:10px;">Langsiktig posisjon (1-3 mnd)</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="padding:6px 0;color:#64748b;font-size:12px;">Entry</td><td style="padding:6px 0;color:#64748b;font-size:12px;">Stop-Loss</td><td style="padding:6px 0;color:#64748b;font-size:12px;">Take-Profit</td></tr>
+        <tr><td style="color:#f1f5f9;font-weight:600;font-size:15px;">$198.00</td><td style="color:#ef4444;font-weight:600;font-size:15px;">$175.00</td><td style="color:#22c55e;font-weight:600;font-size:15px;">$250.00</td></tr>
+      </table>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e293b;color:#cbd5e1;font-size:13px;line-height:1.5;">RSI på 65 – nærmer seg overkjøpt territorium. Sterk trend, men vent på en pullback til $185-$190 sonen for ny entry. Nettverk-metrikker (TPS, aktive adresser) er på all-time-high. Risiko/belønning ved nåværende pris: 1:2.3</div>
+    </div>
+  </div>
+  <div style="padding:0 28px 24px;">
+    <h2 style="color:#f1f5f9;font-size:18px;margin:0 0 12px;">📰 Nyheter <span style="font-size:11px;color:#64748b;font-weight:400;">(via RSS – CoinDesk, CoinTelegraph, Decrypt)</span></h2>
+    <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;gap:10px;align-items:flex-start;">
+      <span style="color:#22c55e;font-size:20px;line-height:1;">●</span><div><div style="color:#e2e8f0;font-size:14px;">Bitcoin Climbs, Stocks and Gold Drop as Iran Conflict Stokes Uncertainty</div><div style="color:#64748b;font-size:12px;margin-top:3px;"><span style="background:#1e293b;padding:2px 8px;border-radius:8px;margin-right:6px;">Decrypt</span>BTC viser styrke som safe haven – bullish signal</div></div>
+    </div>
+    <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;gap:10px;align-items:flex-start;">
+      <span style="color:#f59e0b;font-size:20px;line-height:1;">●</span><div><div style="color:#e2e8f0;font-size:14px;">JP Morgan CEO Jamie Dimon Says Stablecoin Issuers Paying Interest Should Be Regulated As Banks</div><div style="color:#64748b;font-size:12px;margin-top:3px;"><span style="background:#1e293b;padding:2px 8px;border-radius:8px;margin-right:6px;">CoinDesk</span>Regulatorisk press på stablecoins – kan påvirke USDT/USDC</div></div>
+    </div>
+    <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;gap:10px;align-items:flex-start;">
+      <span style="color:#22c55e;font-size:20px;line-height:1;">●</span><div><div style="color:#e2e8f0;font-size:14px;">Visa and Stripe-Owned Bridge Expand Stablecoin-Linked Cards to 18 Countries</div><div style="color:#64748b;font-size:12px;margin-top:3px;"><span style="background:#1e293b;padding:2px 8px;border-radius:8px;margin-right:6px;">CoinTelegraph</span>Sterk adopsjonssignal for stablecoins i betalingsmarkedet</div></div>
+    </div>
+    <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;gap:10px;align-items:flex-start;">
+      <span style="color:#94a3b8;font-size:20px;line-height:1;">●</span><div><div style="color:#e2e8f0;font-size:14px;">MARA Fact-Checks Bitcoin Sell-Off Claims – Filing Allows Flexible Sales But No Majority Liquidation</div><div style="color:#64748b;font-size:12px;margin-top:3px;"><span style="background:#1e293b;padding:2px 8px;border-radius:8px;margin-right:6px;">CoinTelegraph</span>Miners holder BTC – avkrefter FUD om massesalg</div></div>
+    </div>
+    <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;gap:10px;align-items:flex-start;">
+      <span style="color:#ef4444;font-size:20px;line-height:1;">●</span><div><div style="color:#e2e8f0;font-size:14px;">ECB Warns Stablecoin Growth May Drain Banks of Deposits, Affecting Lending and Monetary Policy</div><div style="color:#64748b;font-size:12px;margin-top:3px;"><span style="background:#1e293b;padding:2px 8px;border-radius:8px;margin-right:6px;">CoinTelegraph</span>Sentralbank-bekymring – kan utløse regulatorisk respons i EU</div></div>
+    </div>
+    <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;gap:10px;align-items:flex-start;">
+      <span style="color:#22c55e;font-size:20px;line-height:1;">●</span><div><div style="color:#e2e8f0;font-size:14px;">Ripple Integrates Custody, Treasury Automation and Settlement for Institutional Cross-Border Payments</div><div style="color:#64748b;font-size:12px;margin-top:3px;"><span style="background:#1e293b;padding:2px 8px;border-radius:8px;margin-right:6px;">CoinTelegraph</span>Positivt for XRP – institusjonell vekst</div></div>
+    </div>
+  </div>
+  <div style="padding:24px 28px;border-top:1px solid #1e293b;text-align:center;">
+    <div style="color:#475569;font-size:11px;line-height:1.6;">Denne rapporten er kun til informasjonsformål og utgjør ikke finansiell rådgivning. Gjør alltid din egen research (DYOR) før du handler.</div>
+    <div style="color:#334155;font-size:11px;margin-top:8px;">KryptoBot · Bygget med Antigravity 🚀</div>
+  </div>
+</div></body></html>`;
+
+    document.getElementById('email-iframe').srcdoc = emailHTML;
+
+    // Set timestamp
+    const now = new Date();
+    document.getElementById('timestamp').textContent = now.toLocaleString('no-NO', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  </script>
+</body>
+
+</html>
